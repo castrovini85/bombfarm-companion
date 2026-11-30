@@ -59,6 +59,8 @@ export type TeamPlanScreenActions = {
   setObjective: (value: TeamPlanObjective) => void;
   setAllowedChanges: (value: TeamPlanAllowedChanges) => void;
   setIgnoreFieldCrowding: (value: boolean) => void;
+  /** Optional so a host that has not adopted the add-only control compiles and draws nothing. */
+  setAvailablePointsOnly?: (value: boolean) => void;
   /** The map the plan and the Farm board are priced on — an input the host owns, not a plan
    *  control. Omitted, the setup bar draws no map control. */
   setMapSize?: (value: MapSize) => void;
@@ -189,6 +191,7 @@ export function TeamPlanScreenView({
       <TeamPlanOptimizingModal
         open={isRunning}
         t={t}
+        availablePointsOnly={controls.availablePointsOnly === true}
         onCancel={() => {
           runnerState.cancel();
           actions.clearPlan();

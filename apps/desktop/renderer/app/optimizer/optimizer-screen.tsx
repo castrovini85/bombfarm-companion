@@ -185,6 +185,9 @@ export function OptimizerScreen({
       setIgnoreFieldCrowding: (value: boolean) => {
         onControlChange({ kind: 'ignoreFieldCrowding', value });
       },
+      setAvailablePointsOnly: (value: boolean) => {
+        onControlChange({ kind: 'availablePointsOnly', value });
+      },
       setTargetPhase: (value: number | null) => {
         onControlChange({ kind: 'targetPhase', value });
       },

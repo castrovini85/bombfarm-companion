@@ -220,6 +220,12 @@ describe('computeTeamPlanInputSignature', () => {
     );
   });
 
+  it('differs when availablePointsOnly changes', () => {
+    expect(computeTeamPlanInputSignature(base, baseControls)).not.toBe(
+      computeTeamPlanInputSignature(base, controls({ ...baseControls, availablePointsOnly: true })),
+    );
+  });
+
   it('differs when ignoreFieldCrowding changes', () => {
     expect(computeTeamPlanInputSignature(base, baseControls)).not.toBe(
       computeTeamPlanInputSignature(base, controls({ ...baseControls, ignoreFieldCrowding: true })),
@@ -278,6 +284,14 @@ describe('applyTeamPlanControlChange', () => {
     { id: 'b', battleAllowed: false },
   ];
   const context = { heroes, farmChosenPhase: null, phase: null };
+
+  it('availablePointsOnly: turning it on clears the plan, and setting it again is a no-op', () => {
+    const control = controls();
+    const result = applyTeamPlanControlChange(control, { kind: 'availablePointsOnly', value: true }, context);
+    expect(result).toEqual({ controls: { ...control, availablePointsOnly: true }, clearsPlan: true });
+    if (result === null) throw new Error('expected a control result');
+    expect(applyTeamPlanControlChange(result.controls, { kind: 'availablePointsOnly', value: true }, context)).toBeNull();
+  });
 
   it('scope: a no-op change returns null', () => {
     const control = controls({ scopeByHeroId: { a: 'optimize', b: 'donate' } });

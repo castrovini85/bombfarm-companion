@@ -15,8 +15,9 @@
  * enforces both the import boundary and the pipeline-call budget as a regression guard, not just
  * a design note.
  */
-import { squadFactsFromBases, type HeroFarmBasis } from './farm-rate';
-import type { EconomyBoost, FarmAccount, ReturnBonusMode } from './farm-rate';
+import { squadFactsFromBases, type HeroFarmBasis, type SquadFarmAccount } from './farm-rate';
+import type { EconomyBoost, ReturnBonusMode } from './farm-rate';
+import type { PointAlloc } from './gear/types';
 import {
   resolveFarmObjective,
   bestFarmPhase,
@@ -71,9 +72,19 @@ export type FarmPointRankInput = {
   /** The rotation pool's bases, INCLUDING the ranked hero, in the order the caller wants
    *  summed (squad reductions are float sums, so order is part of the contract). */
   bases: readonly HeroFarmBasis[];
-  account: FarmAccount;
+  account: SquadFarmAccount;
   /** The hero whose next point is being ranked. Must appear in `bases`. */
   heroId: string;
+  /**
+   * Current points for every hero whose vector has already moved past its basis. A joint
+   * add-only walk passes this so a point placed on hero A is priced before hero B's next rank.
+   * Absent, every hero is priced at its own `basis.pts` (the historical behaviour).
+   */
+  currentPtsByHeroId?: ReadonlyMap<string, PointAlloc>;
+  /** One phase to price, instead of the objective's own argmax. */
+  pinnedPhase?: number | null;
+  /** See `FarmRateOptions.ignoreFieldCrowding`. */
+  ignoreFieldCrowding?: boolean;
   /** Default `{ kind: 'gold' }`. */
   objective?: FarmObjective | null;
   /** null / non-positive / non-finite ⇒ every phase in [1, 600]. */
@@ -105,6 +116,8 @@ export function rankNextPointForFarm(input: FarmPointRankInput): FarmPointRankRe
   // take `bestFarmPhase`'s screen-and-refine shortcut, which is a heuristic and can miss.
   const options: BestFarmPhaseOptions = {
     maxPhase: input.maxPhase,
+    pinnedPhase: input.pinnedPhase,
+    ignoreFieldCrowding: input.ignoreFieldCrowding,
     returnBonus: input.returnBonus,
     pass: input.pass,
     boost: input.boost,
@@ -117,7 +130,9 @@ export function rankNextPointForFarm(input: FarmPointRankInput): FarmPointRankRe
   const basis = bases.find((b) => b.heroId === heroId);
   if (basis === undefined) return emptyResult('heroNotInPool', objective, 0);
 
-  const currentSquad = squadFactsFromBases(bases, null, account);
+  const overrides = input.currentPtsByHeroId ?? null;
+  const currentPts = overrides?.get(heroId) ?? basis.pts;
+  const currentSquad = squadFactsFromBases(bases, overrides, account);
   if (currentSquad.heroes.every((hero) => hero.degenerate)) {
     return emptyResult('allDegenerate', objective, 0);
   }
@@ -132,8 +147,10 @@ export function rankNextPointForFarm(input: FarmPointRankInput): FarmPointRankRe
   }
 
   const rows: PointValue[] = FARM_RANK_STATS.map((stat) => {
-    const candidatePts: Record<SheetKey, number> = { ...basis.pts, [stat]: basis.pts[stat] + 1 };
-    const candidateSquad = squadFactsFromBases(bases, new Map([[heroId, candidatePts]]), account);
+    const candidatePts: Record<SheetKey, number> = { ...currentPts, [stat]: currentPts[stat] + 1 };
+    const candidateOverrides =
+      overrides === null ? new Map([[heroId, candidatePts]]) : new Map(overrides).set(heroId, candidatePts);
+    const candidateSquad = squadFactsFromBases(bases, candidateOverrides, account);
     const pick = bestFarmPhase(candidateSquad, objective, scales, options);
     return {
       stat,

@@ -24,6 +24,7 @@ import {
   FARM_OPT_JOINT_BUDGET_SHARE,
 } from '../farm-optimize-search';
 import { reoptBudget, RESPEC_KEYS } from '../points-reopt-core';
+import { allocateAvailablePointsForFarmObjective, availablePointsBudget } from './assign-available-points';
 import { FARM_UNREAD_SCALES, farmBasesForBuild } from './farm-objective';
 import type { Loadout, PointAlloc } from '../gear/types';
 import type { ScoreMemo, TeamPlanFarmObjective } from './types';
@@ -47,6 +48,8 @@ export type FarmPointsPassInput = {
   ptsByHeroId: Readonly<Record<string, PointAlloc>>;
   memo: ScoreMemo | undefined;
   evaluationBudget: number;
+  /** Only add banked points (`max(0, level - spent)`); no refunds, no respec. */
+  availablePointsOnly?: boolean;
 };
 
 export type FarmPointsPassResult = {
@@ -57,6 +60,7 @@ export type FarmPointsPassResult = {
 };
 
 export function farmPointsPass(input: FarmPointsPassInput): FarmPointsPassResult {
+  if (input.availablePointsOnly === true) return availablePointsFarmPass(input);
   const { objective } = input;
   const nextPts: Record<string, PointAlloc> = { ...input.ptsByHeroId };
   if (input.evaluationBudget <= 0) return { ptsByHeroId: nextPts, evaluations: 0 };
@@ -97,4 +101,33 @@ export function farmPointsPass(input: FarmPointsPassInput): FarmPointsPassResult
   }
 
   return { ptsByHeroId: nextPts, evaluations: search.evaluations };
+}
+
+/** Add-only farm pass: joint greedy over each Optimize hero's banked points, no refunds. */
+function availablePointsFarmPass(input: FarmPointsPassInput): FarmPointsPassResult {
+  const { objective } = input;
+  const nextPts: Record<string, PointAlloc> = { ...input.ptsByHeroId };
+  if (input.evaluationBudget <= 0) return { ptsByHeroId: nextPts, evaluations: 0 };
+
+  const bases = farmBasesForBuild(objective, input.loadoutByHeroId, input.ptsByHeroId, input.memo);
+  const budgetsByHeroId: Record<string, number> = {};
+  let anyBudget = false;
+  bases.forEach((basis, index) => {
+    const movable =
+      objective.heroes[index].ctx.scope === 'optimize' &&
+      !heroFactsFromBasis(basis, basis.pts).degenerate;
+    const budget = movable ? availablePointsBudget(basis.pts, basis.level) : 0;
+    budgetsByHeroId[basis.heroId] = budget;
+    if (budget > 0) anyBudget = true;
+  });
+  if (!anyBudget) return { ptsByHeroId: nextPts, evaluations: 0 };
+
+  const result = allocateAvailablePointsForFarmObjective({
+    objective,
+    bases,
+    ptsByHeroId: input.ptsByHeroId,
+    budgetsByHeroId,
+    evaluationBudget: input.evaluationBudget,
+  });
+  return { ptsByHeroId: result.ptsByHeroId, evaluations: result.evaluations };
 }

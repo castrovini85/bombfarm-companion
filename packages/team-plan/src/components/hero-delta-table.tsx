@@ -126,7 +126,7 @@ export function HeroDeltaTable({
               roster={roster}
               gear={gearByHeroId.get(row.heroId) ?? { rows: [], removed: [], crowdedField: false }}
               forgeQueueAction={forgeQueueAction}
-              respecGainLabel={respecGainLabel}
+              respecGainLabel={plan.availablePointsOnly === true ? t.teamPlanColPointGain : respecGainLabel}
             />
           ))}
         </Accordion.Root>

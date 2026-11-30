@@ -8,10 +8,15 @@ export const teamPlanPagePtBR: TeamPlanPageCopy = {
     'Montar um plano do time com movimentações de itens e resets de pontos',
   teamPlanOptimizeAriaPoints: 'Montar um plano do time com resets de pontos',
   teamPlanOptimizeAriaGear: 'Montar um plano do time com movimentações de itens',
+  teamPlanOptimizeAriaBothAvailable:
+    'Montar um plano do time com movimentações de itens e gastos de pontos disponíveis',
+  teamPlanOptimizeAriaPointsAvailable: 'Montar um plano do time com gastos de pontos disponíveis',
   teamPlanOptimizing: 'Montando plano…',
   teamPlanOptimizingTitle: 'Montando plano…',
   teamPlanOptimizingBody:
     'Procurando a melhor combinação de itens e resets de pontos entre os heróis marcados como Otimizar.',
+  teamPlanOptimizingBodyAvailable:
+    'Procurando a melhor combinação de itens e gastos de pontos disponíveis entre os heróis marcados como Otimizar.',
   teamPlanOptimizingElapsed: 'Decorrido {time}',
   teamPlanOptimizingCancel: 'Cancelar',
   teamPlanOptimizingProgressAria: 'Montando plano do time',
@@ -55,8 +60,14 @@ export const teamPlanPagePtBR: TeamPlanPageCopy = {
     'Só pontos. Sem movimentações de itens e sem forjas — a busca nem chega a avaliá-las.',
   teamPlanAllowedChangesHintGear:
     'Só itens. Sem resets de pontos, então também sem custo de respec.',
+  teamPlanAllowedChangesHintBothAvailable:
+    'O plano pode movimentar itens, pedir forjas e gastar pontos disponíveis sem resetar nenhum herói.',
+  teamPlanAllowedChangesHintPointsAvailable:
+    'Só pontos disponíveis. Os pontos já gastos ficam onde estão, sem custo de respec e sem movimentar itens.',
   teamPlanIgnoreCrowdingLabel: 'Ignorar penalidade de energia',
   teamPlanIgnoreCrowdingAria: 'Calcular como se a energia nunca custasse nada ao time, e preencher todos os espaços vazios',
+  teamPlanAvailablePointsLabel: 'Aplicar somente pontos disponíveis',
+  teamPlanAvailablePointsAria: 'Gastar somente pontos guardados e não usados; nunca resetar pontos',
   teamPlanMapSizeLabel: 'Tamanho do mapa',
   teamPlanMapSizeClassic: 'Clássico',
   teamPlanMapSizeCompact: 'Compacto',
@@ -67,6 +78,10 @@ export const teamPlanPagePtBR: TeamPlanPageCopy = {
     'A energia pode custar ao time: um herói que fica mais tempo em campo tira espaço dos outros, e um portador de Passagem de Bastão dispara o pulso com menos frequência. O plano cobra por isso, e é por isso que ele pode deixar um herói sem item ou pedir para tirar um.',
   teamPlanIgnoreCrowdingHintOn:
     'A energia nunca pesa contra um herói: a fila do campo e o ritmo da Passagem de Bastão ficam onde estão hoje. Nenhum item piora a pontuação de um herói, e todo espaço vazio é preenchido se você tiver algo que sirva — mas os totais passam a descrever um time que a energia nunca atrasa, então ficam acima do que o time realmente rende.',
+  teamPlanAvailablePointsHintOff:
+    'A etapa de pontos pode reembolsar e recolocar pontos para chegar à melhor build, o que custa um respec para cada herói alterado.',
+  teamPlanAvailablePointsHintOn:
+    'Somente pontos guardados e não usados são colocados. Os pontos existentes nunca são movidos, então nenhum herói é resetado e nenhum ouro de respec é gasto. Um herói sem pontos guardados não recebe mudanças de pontos.',
   teamPlanScopeSectionTitle: 'Escopo por herói',
   teamPlanScopeOptimize: 'Otimizar',
   teamPlanScopeDonate: 'Doar',
@@ -99,6 +114,7 @@ export const teamPlanPagePtBR: TeamPlanPageCopy = {
   teamPlanStepForged: 'Forjar até o mínimo',
   teamPlanStepMoved: 'Movimentos',
   teamPlanStepRespec: 'Resetar pontos',
+  teamPlanStepAvailablePoints: 'Gastar pontos disponíveis',
   teamPlanRunMetaFooter:
     'Levou <em>{seconds}</em>s · <em>{rounds}</em> passagens de busca · <em>{evals}</em> builds testadas · {seed}',
   teamPlanRunSeedCurrent: 'começou pelos itens de hoje',
@@ -109,6 +125,7 @@ export const teamPlanPagePtBR: TeamPlanPageCopy = {
   teamPlanRunSeedPriority: 'equipou um herói por vez, na ordem de prioridade',
   teamPlanPriorityBelowToday: 'Termina {delta} abaixo de hoje: os heróis mais acima na ordem pegaram itens que os de baixo usavam.',
   teamPlanHeroDeltaTitle: 'Mudanças por herói',
+  teamPlanColPointGain: 'Ganho de pontos',
   teamPlanColBefore: 'Antes',
   teamPlanColAfter: 'Depois',
   teamPlanColDelta: 'Δ',
@@ -133,7 +150,9 @@ export const teamPlanPagePtBR: TeamPlanPageCopy = {
   teamPlanHeroHitCritical: 'Hit crítico',
   teamPlanHeroBreakdownGearTitle: 'Itens propostos',
   teamPlanHeroBreakdownPointsTitle: 'Reset de pontos',
+  teamPlanHeroBreakdownPointsTitleAvailable: 'Gasto de pontos',
   teamPlanHeroBreakdownPointsEmpty: 'Nenhum reset de pontos é recomendado para este herói.',
+  teamPlanHeroBreakdownPointsEmptyAvailable: 'Nenhum gasto de pontos é recomendado para este herói.',
   teamPlanRunedHeroes:
     'Runas temporárias contam em: {heroes}. Um ganho neles é em parte da runa e some quando ela expira — o plano não consegue comprar outra.',
   teamPlanStaleNotice:

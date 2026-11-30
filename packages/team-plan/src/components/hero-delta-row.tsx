@@ -108,6 +108,7 @@ export const HeroDeltaRow = memo(function HeroDeltaRow({
             combatAfter: row.combatStatsAfter,
             hitBefore: row.hitBefore,
             hitAfter: row.hitAfter,
+            availablePointsOnly: plan.availablePointsOnly === true,
           }}
           gear={gear}
           heroByScopeKey={roster.heroByScopeKey}

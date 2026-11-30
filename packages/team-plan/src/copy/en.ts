@@ -5,10 +5,14 @@ export const teamPlanPageEn = {
   teamPlanOptimizeAriaBoth: 'Build a team plan of gear moves and point resets',
   teamPlanOptimizeAriaPoints: 'Build a team plan of point resets',
   teamPlanOptimizeAriaGear: 'Build a team plan of gear moves',
+  teamPlanOptimizeAriaBothAvailable: 'Build a team plan of gear moves and banked point spends',
+  teamPlanOptimizeAriaPointsAvailable: 'Build a team plan of banked point spends',
   teamPlanOptimizing: 'Building plan…',
   teamPlanOptimizingTitle: 'Building plan…',
   teamPlanOptimizingBody:
     'Looking for the best mix of gear and point resets across the heroes you set to Optimize.',
+  teamPlanOptimizingBodyAvailable:
+    'Looking for the best mix of gear and banked point spends across the heroes you set to Optimize.',
   teamPlanOptimizingElapsed: 'Elapsed {time}',
   teamPlanOptimizingCancel: 'Cancel',
   teamPlanOptimizingProgressAria: 'Building team plan',
@@ -55,8 +59,14 @@ export const teamPlanPageEn = {
     'Stat points only. No gear moves and no forge work — the search never even prices them.',
   teamPlanAllowedChangesHintGear:
     'Gear only. No point resets, so no respec cost either.',
+  teamPlanAllowedChangesHintBothAvailable:
+    'The plan may move gear, order forge work, and spend banked stat points without resetting any hero.',
+  teamPlanAllowedChangesHintPointsAvailable:
+    'Banked stat points only. Existing points stay put, with no respec cost and no gear changes.',
   teamPlanIgnoreCrowdingLabel: 'Ignore energy penalties',
   teamPlanIgnoreCrowdingAria: 'Score as if energy never cost the squad anything, and fill every empty slot',
+  teamPlanAvailablePointsLabel: 'Only apply available points',
+  teamPlanAvailablePointsAria: 'Only spend banked, unspent stat points; never reset points',
   teamPlanMapSizeLabel: 'Map size',
   teamPlanMapSizeClassic: 'Classic',
   teamPlanMapSizeCompact: 'Compact',
@@ -67,6 +77,10 @@ export const teamPlanPageEn = {
     'Energy can cost the squad: a hero who stays on the field longer crowds the others out, and a Baton Pass carrier fires its pulse less often. The plan prices that, which is why it can leave a hero ungeared or ask you to remove gear.',
   teamPlanIgnoreCrowdingHintOn:
     'Energy never counts against a hero: crowding and Baton Pass timing are held where they stand today. Gear can never make a hero score worse, and every empty slot gets filled if you own something that fits — but the totals now describe a squad that energy never slows, so they read higher than the roster really earns.',
+  teamPlanAvailablePointsHintOff:
+    'The point step may refund and re-place points to reach the best build, which costs a respec for each hero it changes.',
+  teamPlanAvailablePointsHintOn:
+    'Only banked, unspent points are placed. Existing points are never moved, so no hero is reset and no respec gold is spent. A hero with no banked points gets no point changes.',
   teamPlanScopeSectionTitle: 'Hero scope',
   teamPlanScopeOptimize: 'Optimize',
   teamPlanScopeDonate: 'Donate',
@@ -99,6 +113,7 @@ export const teamPlanPageEn = {
   teamPlanStepForged: 'Forge to minimum',
   teamPlanStepMoved: 'Moves',
   teamPlanStepRespec: 'Reset points',
+  teamPlanStepAvailablePoints: 'Spend available points',
   teamPlanRunMetaFooter:
     'Took <em>{seconds}</em>s · <em>{rounds}</em> search passes · <em>{evals}</em> builds checked · {seed}',
   teamPlanRunSeedCurrent: "started from today's items",
@@ -109,6 +124,7 @@ export const teamPlanPageEn = {
   teamPlanRunSeedPriority: 'geared one hero at a time, in priority order',
   teamPlanPriorityBelowToday: 'Ends {delta} below today: the heroes higher in the order took gear the heroes below them were using.',
   teamPlanHeroDeltaTitle: 'Per-hero changes',
+  teamPlanColPointGain: 'Point gain',
   teamPlanColBefore: 'Before',
   teamPlanColAfter: 'After',
   teamPlanColDelta: 'Δ',
@@ -133,7 +149,9 @@ export const teamPlanPageEn = {
   teamPlanHeroHitCritical: 'Critical hit',
   teamPlanHeroBreakdownGearTitle: 'Proposed items',
   teamPlanHeroBreakdownPointsTitle: 'Point reset',
+  teamPlanHeroBreakdownPointsTitleAvailable: 'Point spend',
   teamPlanHeroBreakdownPointsEmpty: 'No point reset is recommended for this hero.',
+  teamPlanHeroBreakdownPointsEmptyAvailable: 'No point spend is recommended for this hero.',
   teamPlanRunedHeroes:
     'Timed runes are counted on: {heroes}. A gain on them is partly the rune’s and goes when it expires — the plan cannot buy one back.',
   teamPlanStaleNotice:

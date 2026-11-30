@@ -56,6 +56,7 @@ export const teamPlanChangesPtBR: TeamPlanChangesCopy = {
   teamPlanChangesControlObjective: 'objetivo',
   teamPlanChangesControlAllowedChanges: 'o que mudar',
   teamPlanChangesControlIgnoreFieldCrowding: 'ignorar penalidade de energia',
+  teamPlanChangesControlAvailablePointsOnly: 'só pontos disponíveis',
   teamPlanChangesControlAurasAtCap: 'auras no teto',
   teamPlanChangesControlTargetPhase: 'fase pontuada',
   teamPlanChangesControlPvpSquadSlots: 'vagas do esquadrão no duelo',

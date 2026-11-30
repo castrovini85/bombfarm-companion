@@ -12,6 +12,7 @@ import { optimizeAriaFor } from '../model/setup-copy';
 import type { TeamPlanScreenActions, TeamPlanScreenData } from './team-plan-screen';
 import type { OptimizeAction } from './use-optimize-action';
 import { AllowedChangesField } from './allowed-changes-field';
+import { AvailablePointsField } from './available-points-field';
 import { ForgeFloorField } from './forge-floor-field';
 import { IgnoreCrowdingField } from './ignore-crowding-field';
 import { MapSizeField } from './map-size-field';
@@ -117,11 +118,25 @@ export function TeamPlanToolbar({
                   onChange={actions.setTargetPhase}
                 />
               )}
-              <AllowedChangesField t={t} value={data.controls.allowedChanges} onChange={actions.setAllowedChanges} />
+              <AllowedChangesField
+                t={t}
+                value={data.controls.allowedChanges}
+                availablePointsOnly={data.controls.availablePointsOnly === true}
+                onChange={actions.setAllowedChanges}
+              />
               {/* A points-only plan is scored at the items' real forge levels and orders no forge
                   work, so a floor the player can still set would be a control that does nothing. */}
               {data.controls.allowedChanges === 'points' ? null : (
                 <ForgeFloorField t={t} value={data.controls.forgeFloor} onChange={actions.setForgeFloor} />
+              )}
+              {/* Points are not on the table under gear-only, and the host may not offer the
+                  control at all; both cases draw nothing. */}
+              {data.controls.allowedChanges === 'gear' || actions.setAvailablePointsOnly === undefined ? null : (
+                <AvailablePointsField
+                  t={t}
+                  value={data.controls.availablePointsOnly === true}
+                  onChange={actions.setAvailablePointsOnly}
+                />
               )}
               <IgnoreCrowdingField
                 t={t}
@@ -144,7 +159,7 @@ export function TeamPlanToolbar({
             variant="primary"
             disabled={optimize.blocked}
             aria-busy={busy}
-            aria-label={optimizeAriaFor(t, data.controls.allowedChanges)}
+            aria-label={optimizeAriaFor(t, data.controls.allowedChanges, data.controls.availablePointsOnly === true)}
             className="min-h-12 w-full shrink-0 px-8 text-sm sm:w-auto sm:min-w-52"
             onClick={optimize.run}
           >

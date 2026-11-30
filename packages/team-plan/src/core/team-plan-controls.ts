@@ -11,6 +11,9 @@ export type TeamPlanControls = {
   objective: TeamPlanObjective;
   allowedChanges: TeamPlanAllowedChanges;
   ignoreFieldCrowding: boolean;
+  /** When points are on the table, place only banked/unspent points: no refunds, no respec.
+   *  Omitted/false keeps the historical respec behaviour. Hidden and ignored under `gear`. */
+  availablePointsOnly?: boolean;
   /** The team auras to score at their cap the whole time — the domain's `aurasAtCap`, in the
    *  domain's own order. A host that offers no control for it keeps `NO_AURAS_AT_CAP`. */
   aurasAtCap: AurasAtCap;
@@ -76,6 +79,7 @@ export const DEFAULT_TEAM_PLAN_CONTROLS: TeamPlanControls = {
   objective: DEFAULT_TEAM_PLAN_OBJECTIVE,
   allowedChanges: DEFAULT_TEAM_PLAN_ALLOWED_CHANGES,
   ignoreFieldCrowding: false,
+  availablePointsOnly: false,
   aurasAtCap: NO_AURAS_AT_CAP,
   targetPhase: null,
   targetPhaseChosen: false,

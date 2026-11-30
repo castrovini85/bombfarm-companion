@@ -3,6 +3,7 @@ import type { Loadout } from '../gear/types';
 import { SLOTS } from '../gear/catalog';
 import { findGateCandidate, optimizeBuild } from '../points-reopt';
 import { mayMoveGear, mayRespendPoints } from './allowed-changes';
+import { allocateAvailablePointsDps } from './assign-available-points';
 import { evaluateRoster, screenRosterObjective, scoringLoadoutsFor } from './evaluate';
 import { farmPointsPass, FARM_POINTS_PASS_MAX_EVALUATIONS } from './farm-points';
 import {
@@ -343,24 +344,37 @@ function pointsPass(
   evaluation: RosterEvaluation,
   contexts: HeroPlanContext[],
   ptsByHeroId: Record<string, import('../gear/types').PointAlloc>,
+  gearInput: TeamPlanInput,
   finalTier = false,
 ): Record<string, import('../gear/types').PointAlloc> {
   const nextPts = { ...ptsByHeroId };
+  const addOnly = gearInput.availablePointsOnly === true;
   for (const ctx of contexts) {
     if (ctx.scope !== 'optimize') continue;
     const score = evaluation.perHero[ctx.heroId];
     if (!score) continue;
     const basePts = ctx.pts;
+    const currentPts = nextPts[ctx.heroId] ?? basePts;
+    if (addOnly) {
+      nextPts[ctx.heroId] = allocateAvailablePointsDps({
+        pts: currentPts,
+        level: ctx.level,
+        effective: score.effective,
+        effectiveDelta: score.effectiveDelta,
+        context: score.context,
+      }).pts;
+      continue;
+    }
     const result = finalTier
       ? optimizeBuild({
-          pts: nextPts[ctx.heroId] ?? basePts,
+          pts: currentPts,
           effective: score.effective,
           effectiveDelta: score.effectiveDelta,
           context: score.context,
           level: ctx.level,
         })
       : findGateCandidate({
-          pts: nextPts[ctx.heroId] ?? basePts,
+          pts: currentPts,
           effective: score.effective,
           effectiveDelta: score.effectiveDelta,
           context: score.context,
@@ -394,6 +408,7 @@ function farmPointsFor(
     ),
     ptsByHeroId,
     memo: budget.scoreMemo,
+    availablePointsOnly: input.gearInput.availablePointsOnly === true,
     evaluationBudget: Math.max(
       0,
       Math.min(FARM_POINTS_PASS_MAX_EVALUATIONS, budget.maxEvaluations - budget.evaluations),
@@ -468,7 +483,7 @@ export function runSeedSearch(input: SeedRunnerInput): SeedResult {
     const prePointsVector = ptsByHeroId;
     const nextPts = input.farmObjective
       ? farmPointsFor(input, input.farmObjective, assignment, ptsByHeroId)
-      : pointsPass(evaluation, input.contexts, ptsByHeroId, false);
+      : pointsPass(evaluation, input.contexts, ptsByHeroId, input.gearInput, false);
     const nextEval = evaluateAssignment(
       assignment,
       input.contexts,
@@ -499,7 +514,7 @@ export function runSeedSearch(input: SeedRunnerInput): SeedResult {
     const evalBeforeFinal = evaluation;
     ptsByHeroId = input.farmObjective
       ? farmPointsFor(input, input.farmObjective, assignment, ptsByHeroId)
-      : pointsPass(evaluation, input.contexts, ptsByHeroId, true);
+      : pointsPass(evaluation, input.contexts, ptsByHeroId, input.gearInput, true);
     const afterFinalPts = evaluateAssignment(
       assignment,
       input.contexts,

@@ -46,6 +46,13 @@ export function pointsSelectionGold(heroes: readonly ApplyPointsConfirmHero[], s
     .reduce((sum, hero) => sum + hero.gold, 0);
 }
 
+/** Points the chosen heroes place — the add-only confirm's primary number. */
+export function pointsSelectionTotal(heroes: readonly ApplyPointsConfirmHero[], selected: ReadonlySet<number>): number {
+  return heroes
+    .filter((hero) => hero.index !== null && selected.has(hero.index))
+    .reduce((sum, hero) => sum + hero.points, 0);
+}
+
 function rowSkipText(reason: RowSkipReason, t: Copy): string {
   switch (reason) {
     case 'itemMissing':
@@ -86,10 +93,12 @@ function heroOutcome(hero: ApplyPointsConfirmHero, t: Copy, gold: (amount: numbe
 export function ApplyPointsConfirmRows({
   heroes,
   selected,
+  availablePointsOnly = false,
   onToggle,
 }: {
   heroes: readonly ApplyPointsConfirmHero[];
   selected: ReadonlySet<number>;
+  availablePointsOnly?: boolean;
   onToggle: (index: number, checked: boolean) => void;
 }) {
   const t = useCopy();
@@ -114,7 +123,10 @@ export function ApplyPointsConfirmRows({
               onCheckedChange={(next) => {
                 if (hero.index !== null) onToggle(hero.index, next);
               }}
-              aria-label={sub(t.applyConfirmPointsSelectAria, { hero: hero.name })}
+              aria-label={sub(
+                availablePointsOnly ? t.applyConfirmPointsSelectAriaAvailable : t.applyConfirmPointsSelectAria,
+                { hero: hero.name },
+              )}
             />
             <HeroIdentityChip hero={hero.hero} fallbackName={hero.name} lang={lang} />
             <span className="text-[13px] tabular-nums">{heroOutcome(hero, t, gold)}</span>
@@ -129,12 +141,14 @@ export function ApplyPointsConfirm({
   open,
   heroes,
   queueRunning,
+  availablePointsOnly = false,
   onConfirm,
   onOpenChange,
 }: {
   open: boolean;
   heroes: readonly ApplyPointsConfirmHero[];
   queueRunning: boolean;
+  availablePointsOnly?: boolean;
   onConfirm: (selected: ReadonlySet<number>) => void;
   onOpenChange: (open: boolean) => void;
 }) {
@@ -147,6 +161,7 @@ export function ApplyPointsConfirm({
   }, [open, heroes]);
 
   const gold = pointsSelectionGold(heroes, selected);
+  const points = pointsSelectionTotal(heroes, selected);
   const chosen = heroes.filter((hero) => hero.index !== null && selected.has(hero.index)).length;
 
   return (
@@ -160,16 +175,19 @@ export function ApplyPointsConfirm({
             </Dialog.Close>
           </span>
           <Dialog.Head className="pr-6">
-            <Dialog.Title>{t.applyConfirmPointsTitle}</Dialog.Title>
+            <Dialog.Title>
+              {availablePointsOnly ? t.applyConfirmPointsTitleAvailable : t.applyConfirmPointsTitle}
+            </Dialog.Title>
           </Dialog.Head>
           <p className={dialogDescClass}>
-            {t.applyConfirmPointsBody}
+            {availablePointsOnly ? t.applyConfirmPointsBodyAvailable : t.applyConfirmPointsBody}
             {queueRunning ? ` ${t.applyConfirmQueuePauses}` : null}
           </p>
           <Dialog.Body>
             <ApplyPointsConfirmRows
               heroes={heroes}
               selected={selected}
+              availablePointsOnly={availablePointsOnly}
               onToggle={(index, checked) => {
                 setSelected((current) => {
                   const next = new Set(current);
@@ -200,7 +218,9 @@ export function ApplyPointsConfirm({
                 onOpenChange(false);
               }}
             >
-              {subNodes(t.applyConfirmPoints, { gold: <ForgeGold>{formatCount(gold, locale)}</ForgeGold> })}
+              {availablePointsOnly
+                ? sub(t.applyConfirmPointsAvailable, { points })
+                : subNodes(t.applyConfirmPoints, { gold: <ForgeGold>{formatCount(gold, locale)}</ForgeGold> })}
             </Button>
           </Dialog.Footer>
         </Dialog.Popup>

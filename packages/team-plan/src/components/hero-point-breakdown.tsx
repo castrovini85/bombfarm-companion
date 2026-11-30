@@ -12,12 +12,15 @@ export function HeroPointBreakdown({
   pointsBefore,
   pointsAfter,
   level,
+  title,
 }: {
   t: TeamPlanScreenCopy;
   pointsBefore: PointAlloc;
   pointsAfter: PointAlloc;
   /** The hero's own level — the ceiling the BEFORE column is checked against. */
   level: number;
+  /** Overrides the table caption; the add-only plan calls this a point spend, not a reset. */
+  title?: string;
 }) {
   const rows: DeltaTableRow[] = SHEET_PANEL_KEYS.map((key) => ({
     id: key,
@@ -38,7 +41,7 @@ export function HeroPointBreakdown({
         </p>
       )}
       <DeltaTable
-        caption={t.teamPlanHeroBreakdownPointsTitle}
+        caption={title ?? t.teamPlanHeroBreakdownPointsTitle}
         columnLabels={{
           label: t.colStat,
           now: t.teamPlanColBefore,

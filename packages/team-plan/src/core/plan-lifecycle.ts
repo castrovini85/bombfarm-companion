@@ -74,6 +74,7 @@ export type TeamPlanControlChange =
   | { kind: 'objective'; value: TeamPlanControls['objective'] }
   | { kind: 'allowedChanges'; value: TeamPlanControls['allowedChanges'] }
   | { kind: 'ignoreFieldCrowding'; value: boolean }
+  | { kind: 'availablePointsOnly'; value: boolean }
   | { kind: 'auraAtCap'; auraId: TeamAuraId; value: boolean }
   | { kind: 'targetPhase'; value: number | null }
   | { kind: 'gatePhase'; value: number | null }
@@ -132,6 +133,14 @@ export function applyTeamPlanControlChange(
     case 'ignoreFieldCrowding': {
       if (controls.ignoreFieldCrowding === change.value) return null;
       return { controls: { ...controls, ignoreFieldCrowding: change.value }, clearsPlan: true };
+    }
+
+    // Clears for the same reason `ignoreFieldCrowding` does: the previous run's point resets
+    // answer a different question once refunds are off the table.
+    case 'availablePointsOnly': {
+      const next = change.value === true;
+      if ((controls.availablePointsOnly === true) === next) return null;
+      return { controls: { ...controls, availablePointsOnly: next }, clearsPlan: true };
     }
 
     // Clears for the same reason `ignoreFieldCrowding` does: every hit in the previous run was
