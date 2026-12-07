@@ -52,6 +52,7 @@ describe('optimizer view preferences', () => {
       allowedChanges: 'gear',
       forgeFloor: 7,
       ignoreFieldCrowding: true,
+      availablePointsOnly: false,
       aurasAtCap: ['marcha_acelerada'],
       targetPhase: 40,
       targetPhaseChosen: true,

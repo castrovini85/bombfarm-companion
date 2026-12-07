@@ -9,9 +9,9 @@ import { CONSENT_TEXT_VERSION, consentTextFor } from '@bombfarm/game-api';
  * together with the text version.
  */
 const RECORDED = {
-  version: 7,
-  en: '5bc30959d7c19f6f911fedf95dc30c534246f0052ac95538d41afef6689153b6',
-  'pt-BR': '9e59e17b075b94e732fd91edc5e3fdfcc5ead2b79d0b54fb7b361881ae89de93',
+  version: 8,
+  en: 'e7e9ec8d8d079faab659a52c49d4497c869dcf88ab5d6dd18f969c902b8fd862',
+  'pt-BR': 'a6d9bc2f3943a84483d5ad32d597aa072ee5a39a0716896ca2cecfc721e1d667',
 } as const;
 
 const digest = (locale: 'en' | 'pt-BR') =>

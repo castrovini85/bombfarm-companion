@@ -13,6 +13,7 @@ import type { PvpFilmView, PvpHistoryResult } from './pvp.js';
 import type { CollectionsView } from './collections.js';
 import type { ApplyEvent, ApplyStartRequest, ApplyStartResult } from './apply.js';
 import type { DeconstructEvent, DeconstructStartRequest, DeconstructStartResult } from './deconstruct.js';
+import type { FusionEvent, FusionStartRequest, FusionStartResult } from './fusion.js';
 import type { RendererErrorRecord } from './renderer-error.js';
 
 export { RENDERER_ERROR_KEYS } from './renderer-error.js';
@@ -69,6 +70,28 @@ export type {
   DeconstructStartRequest,
   DeconstructStartResult,
 } from './deconstruct.js';
+export {
+  FUSION_GROUP_SIZE,
+  FUSION_RUN_MAX_GROUPS,
+  isFusionEvent,
+  isFusionInjectRequest,
+  isFusionStartRequest,
+} from './fusion.js';
+export type {
+  FusionDoneEvent,
+  FusionEvent,
+  FusionFailure,
+  FusionGroup,
+  FusionGroupOutcome,
+  FusionGroupResult,
+  FusionInjectRequest,
+  FusionRunResult,
+  FusionStartReason,
+  FusionStartRequest,
+  FusionStartResult,
+  FusionStepEvent,
+  FusionStopReason,
+} from './fusion.js';
 export { EMPTY_FORGE_HISTORY } from './forge.js';
 export type {
   ForgeCallKind,
@@ -714,6 +737,13 @@ export interface IpcChannels {
   /** Test-only: replays a scripted event through the real `deconstruct:event` seam. Main honours
    *  it only unpackaged on the fixture reader; anywhere else it answers `{ ok: false }`. */
   'deconstruct:inject': { args: [unknown]; result: { ok: boolean } };
+  /** Fuses the listed five-item groups in order. Main re-validates every group against the
+   *  account it holds and stops the run on the first refusal. */
+  'fusion:start': { args: [FusionStartRequest]; result: FusionStartResult };
+  /** Honoured between groups only; the in-flight fusion always settles first. */
+  'fusion:stop': { args: [string]; result: boolean };
+  /** Test-only: replays scripted events through the real `fusion:event` seam. */
+  'fusion:inject': { args: [unknown]; result: { ok: boolean } };
   /** Every duel the tap has seen settle, newest first, with whether each one's film is held. */
   'pvp:history': { args: []; result: PvpHistoryResult };
   /** Asks main to read the PVP state and the points ranking now, the way `account:readNow` asks
@@ -827,6 +857,9 @@ export const IPC_CHANNELS = [
   'apply:inject',
   'deconstruct:start',
   'deconstruct:inject',
+  'fusion:start',
+  'fusion:stop',
+  'fusion:inject',
   'pvp:history',
   'pvp:refresh',
   'pvp:film',
@@ -861,6 +894,7 @@ export type IpcEventChannel =
   | 'forge:event'
   | 'apply:event'
   | 'deconstruct:event'
+  | 'fusion:event'
   | 'pvp:changed'
   | 'collections:changed'
   | 'premium:changed'
@@ -904,6 +938,8 @@ export interface IpcEvents {
   /** The settled outcome of a deconstruct run: what the server burned and the Forge Essence
    *  balance it left, or the refusal code, or why no answer came. */
   'deconstruct:event': DeconstructEvent;
+  /** Every group a fusion run settles, then one `done` with the run totals. */
+  'fusion:event': FusionEvent;
   /** Fired when a duel result or a film has just been kept — the same list `pvp:history` serves,
    *  so a screen already open sees the duel without polling. */
   'pvp:changed': PvpHistoryResult;
@@ -934,6 +970,7 @@ export const IPC_EVENT_CHANNELS = [
   'forge:event',
   'apply:event',
   'deconstruct:event',
+  'fusion:event',
   'pvp:changed',
   'collections:changed',
   'premium:changed',

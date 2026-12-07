@@ -5,7 +5,7 @@
  */
 import { useSyncExternalStore } from 'react';
 
-export type ForgePageId = 'forge' | 'deconstruct';
+export type ForgePageId = 'forge' | 'deconstruct' | 'fusion';
 
 export const DEFAULT_FORGE_PAGE: ForgePageId = 'forge';
 
@@ -43,5 +43,5 @@ export function setForgePage(page: ForgePageId): void {
 }
 
 export function isForgePageId(value: string): value is ForgePageId {
-  return value === 'forge' || value === 'deconstruct';
+  return value === 'forge' || value === 'deconstruct' || value === 'fusion';
 }

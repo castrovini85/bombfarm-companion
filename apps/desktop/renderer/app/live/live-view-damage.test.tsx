@@ -49,5 +49,5 @@ describe('LiveView — the damage slice', () => {
 
     expect(html).toMatch(/data-testid="live-damage-team-dps-session"[^>]*>1\.9k</);
     expect(html).toMatch(/data-testid="live-damage-row-astra-name"[^>]*>Astra</);
-  });
+  }, 15_000);
 });

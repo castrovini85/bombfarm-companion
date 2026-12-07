@@ -30,6 +30,8 @@ export const SHUTDOWN_STEPS = [
   'releaseApplyInjector',
   'releaseDeconstructService',
   'releaseDeconstructInjector',
+  'releaseFusionService',
+  'releaseFusionInjector',
   'releaseForgeHistory',
   'releasePvpReader',
   'releasePvpRecorder',

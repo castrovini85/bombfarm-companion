@@ -1,4 +1,4 @@
-import { DECONSTRUCT_BATCH_MAX, isCommitVector, type CommitVector } from '@bombfarm/contracts';
+import { DECONSTRUCT_BATCH_MAX, FUSION_GROUP_SIZE, isCommitVector, type CommitVector } from '@bombfarm/contracts';
 import {
   DEFAULT_TIMEOUT_MS,
   authorizedHeaders,
@@ -15,10 +15,10 @@ import { WriteSessionRequiredError, isWriteSession, type WriteSession } from './
 
 /**
  * The write twin of `request.ts`, and the only module in the app that can build a POST. It
- * knows six routes — a forge roll, equipping or unequipping an item, refunding or
- * re-placing a hero's stat points, and burning items for Forge Essence — and refuses anything
- * else at runtime, the way `sendGet`
- * refuses a host or method it was not built for. Headers, classifier and timeout are
+ * knows seven routes — a forge roll, equipping or unequipping an item, refunding or re-placing a
+ * hero's stat points, burning items for Forge Essence, and fusing five equipment items — and
+ * refuses anything else at runtime, the way `sendGet` refuses a host or method it was not built
+ * for. Headers, classifier and timeout are
  * `request.ts`'s own; the token is still read only there.
  */
 
@@ -32,6 +32,7 @@ export const WRITE_ROUTES = {
   respec: '/hero/stat/respec',
   commit: '/hero/stat/commit',
   deconstruct: '/item/desconstruir',
+  fuse: '/item/fuse',
 } as const;
 
 export const FORGE_ROUTES = { forge: WRITE_ROUTES.forge } as const;
@@ -58,7 +59,8 @@ export type WriteCall =
   | { readonly route: typeof WRITE_ROUTES.equip; readonly item: string; readonly hero: string }
   | { readonly route: typeof WRITE_ROUTES.respec; readonly hero: string }
   | { readonly route: typeof WRITE_ROUTES.commit; readonly hero: string; readonly points: CommitVector }
-  | { readonly route: typeof WRITE_ROUTES.deconstruct; readonly items: readonly string[] };
+  | { readonly route: typeof WRITE_ROUTES.deconstruct; readonly items: readonly string[] }
+  | { readonly route: typeof WRITE_ROUTES.fuse; readonly items: readonly string[] };
 
 /** Thrown by `buildWriteRequest` before any header is built, when a `commit` call's `points`
  *  is not a well-formed `CommitVector` or a `deconstruct` call's `items` is not a batch of
@@ -116,15 +118,18 @@ function hasHero(call: WriteCall): call is Extract<WriteCall, { hero: string }> 
   return 'hero' in call;
 }
 
-const DECONSTRUCT_ITEM_ID = /^\d+$/;
+const BATCH_ITEM_ID = /^\d+$/;
+
+function isUniqueItemBatch(items: readonly string[]): boolean {
+  return items.every((id) => BATCH_ITEM_ID.test(id)) && new Set(items).size === items.length;
+}
 
 function isDeconstructBatch(items: readonly string[]): boolean {
-  return (
-    items.length >= 1 &&
-    items.length <= DECONSTRUCT_BATCH_MAX &&
-    items.every((id) => DECONSTRUCT_ITEM_ID.test(id)) &&
-    new Set(items).size === items.length
-  );
+  return items.length >= 1 && items.length <= DECONSTRUCT_BATCH_MAX && isUniqueItemBatch(items);
+}
+
+function isFusionBatch(items: readonly string[]): boolean {
+  return items.length === FUSION_GROUP_SIZE && isUniqueItemBatch(items);
 }
 
 /** Runtime-checks `session` first — a value that only *types* as `WriteSession` without being
@@ -147,6 +152,9 @@ export function buildWriteRequest(
       `a deconstruct call requires between 1 and ${String(DECONSTRUCT_BATCH_MAX)} unique, all-digit item ids`,
     );
   }
+  if (call.route === WRITE_ROUTES.fuse && !isFusionBatch(call.items)) {
+    throw new InvalidWriteCallError(`a fuse call requires exactly ${String(FUSION_GROUP_SIZE)} unique, all-digit item ids`);
+  }
   if (call.route === WRITE_ROUTES.forge && call.stone !== undefined && !isStoneRarity(call.stone)) {
     throw new InvalidWriteCallError('a forge call names its Chance Stone by a rarity from 0 to 5');
   }
@@ -161,7 +169,9 @@ export function buildWriteRequest(
   if (call.route === WRITE_ROUTES.commit) {
     path += `&points=${encodeURIComponent(call.points.join(','))}`;
   }
-  if (call.route === WRITE_ROUTES.deconstruct) path += `&items=${call.items.join(',')}`;
+  if (call.route === WRITE_ROUTES.deconstruct || call.route === WRITE_ROUTES.fuse) {
+    path += `&items=${call.items.join(',')}`;
+  }
   path += `&request_id=${encodeURIComponent(requestId)}`;
 
   return {
@@ -174,7 +184,7 @@ export function buildWriteRequest(
   };
 }
 
-/** Runtime half of the six-routes invariant. Typed structurally, like `isTrustedHttpRequest`,
+/** Runtime half of the seven-routes invariant. Typed structurally, like `isTrustedHttpRequest`,
  *  because against `HttpWriteRequest`'s literal types the host and method comparisons are
  *  statically always true — the unsafe-cast case is the one this exists to catch. */
 export function isTrustedWriteRequest(req: {

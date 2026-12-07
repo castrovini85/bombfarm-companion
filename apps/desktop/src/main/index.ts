@@ -34,6 +34,9 @@ import { createWriterLock, type WriterLock } from './apply/writer-lock.js';
 import { patchAccountAfterDeconstruct } from './deconstruct/deconstruct-account-patch.js';
 import { createDeconstructInjector, type DeconstructInjector } from './deconstruct/deconstruct-inject.js';
 import { createDeconstructService, type DeconstructService } from './deconstruct/deconstruct-service.js';
+import { patchAccountAfterFusion } from './fusion/fusion-account-patch.js';
+import { createFusionInjector, type FusionInjector } from './fusion/fusion-inject.js';
+import { createFusionService, type FusionService } from './fusion/fusion-service.js';
 import { patchAccountAfterForge } from './forge/forge-account-patch.js';
 import { createForgeHistory, type ForgeHistory } from './forge/forge-history.js';
 import { createForgeInjector, shouldHonourForgeInject, type ForgeInjector } from './forge/forge-inject.js';
@@ -196,6 +199,8 @@ let applyService: ApplyService | null = null;
 let applyInjector: ApplyInjector | null = null;
 let deconstructService: DeconstructService | null = null;
 let deconstructInjector: DeconstructInjector | null = null;
+let fusionService: FusionService | null = null;
+let fusionInjector: FusionInjector | null = null;
 let pvpHistory: PvpHistory | null = null;
 let pvpRecorder: PvpRecorder | null = null;
 let pvpReader: PvpReader | null = null;
@@ -426,6 +431,8 @@ function registerIpcHandlers(): void {
       getApplyInjector: () => applyInjector,
       getDeconstructService: () => deconstructService,
       getDeconstructInjector: () => deconstructInjector,
+      getFusionService: () => fusionService,
+      getFusionInjector: () => fusionInjector,
       getPvpHistory: () => pvpHistory,
       getPvpReader: () => pvpReader,
       getCollectionsStore: () => collectionsStore,
@@ -1224,6 +1231,34 @@ async function bootstrap(): Promise<void> {
     },
   });
 
+  fusionService = createFusionService({
+    consentStore,
+    readToken,
+    settings: () => currentSettings,
+    transport: gameApiTransport,
+    gate,
+    accountSource: currentAccountSource,
+    isGameRunning: () => gameReader?.isGameProcessRunning() ?? false,
+    currentItems,
+    applyResult: (patch) => {
+      accountRefresh?.applyPatch((payload) => patchAccountAfterFusion(payload, patch, new Date().toISOString()));
+    },
+    writerLock,
+    requestReadNow: requestAccountReadNow,
+    emit: (event) => {
+      emitEvent('fusion:event', event);
+    },
+    log,
+    now: () => Date.now(),
+    sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
+  });
+  fusionInjector = createFusionInjector({
+    honoured: () => shouldHonourForgeInject(process.env, resolveAppEnv().isPackaged),
+    emit: (event) => {
+      emitEvent('fusion:event', event);
+    },
+  });
+
   // Fixture mode's ~20×/s ticker is the second producer that can
   // commit an account; wired the same way, ignoring its own payload argument for the same
   // reason. Production's live-tap-backed reader never commits (GameReaderService.tickLive() has
@@ -1550,6 +1585,12 @@ if (!gotLock) {
         },
         releaseDeconstructInjector: () => {
           deconstructInjector = null;
+        },
+        releaseFusionService: () => {
+          fusionService = null;
+        },
+        releaseFusionInjector: () => {
+          fusionInjector = null;
         },
         // forgeHistory borrows accountOpen.db the way settingsStore does; accountStore.close()
         // below owns the handle, so it gains no close() of its own.
