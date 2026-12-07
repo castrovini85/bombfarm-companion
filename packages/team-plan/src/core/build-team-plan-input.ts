@@ -83,6 +83,8 @@ export function buildTeamPlanInput(
     // Both objectives drop their field-crowding term under this, and the plan fills every empty
     // slot it has an item for — see the domain field for why that is an opt-in mis-pricing.
     ignoreFieldCrowding: controls.ignoreFieldCrowding,
+    // Add-only point spends. Omitted when off so a plan built before the control is unchanged.
+    ...(controls.availablePointsOnly === true ? { availablePointsOnly: true } : {}),
     // Both objectives hold these auras at their cap under this — the same opt-in shape.
     aurasAtCap: controls.aurasAtCap,
     // Every objective scores here. Null is gold's own default: it sweeps for its best phase.

@@ -72,6 +72,10 @@ function normalizeIgnoreFieldCrowding(value: unknown): boolean {
   return typeof value === 'boolean' ? value : DEFAULT_OPTIMIZER_VIEW.ignoreFieldCrowding;
 }
 
+function normalizeAvailablePointsOnly(value: unknown): boolean {
+  return typeof value === 'boolean' ? value : DEFAULT_OPTIMIZER_VIEW.availablePointsOnly === true;
+}
+
 // SPEC_DEVIATION: a bare "clampTargetPhase(value) when a number, else null" would map 0 and -3 to
 // 1 (the package's clamp floors every finite number at 1, never returning null for one) — but the
 // stored value's rejects are 0, -3, '30' and null all reading back as null. Rounding below 1 is
@@ -95,6 +99,7 @@ function normalizeOptimizerView(value: unknown): OptimizerView {
     allowedChanges: normalizeAllowedChanges(raw.allowedChanges),
     forgeFloor: normalizeForgeFloor(raw.forgeFloor),
     ignoreFieldCrowding: normalizeIgnoreFieldCrowding(raw.ignoreFieldCrowding),
+    availablePointsOnly: normalizeAvailablePointsOnly(raw.availablePointsOnly),
     aurasAtCap: normalizeAurasAtCap(raw.aurasAtCap),
     targetPhase: normalizeTargetPhase(raw.targetPhase),
     targetPhaseChosen: normalizeTargetPhaseChosen(raw.targetPhaseChosen),

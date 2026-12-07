@@ -27,6 +27,17 @@ export type {
 export { isCombatWindowObjective, isFarmSearchObjective, SET_FARM_SLOW_CLEAR_SECS } from './types';
 export { itemLevelShareOnPhase, SET_FARM_SETS, setFarmBand, type SetFarmBand } from './set-farm';
 export { mayMoveGear, mayRespendPoints } from './allowed-changes';
+export {
+  allocateAvailablePointsDps,
+  allocateAvailablePointsForFarmObjective,
+  allocateAvailablePointsJoint,
+  availablePointsBudget,
+  type AvailablePointsAllocation,
+  type AvailablePointsDpsInput,
+  type AvailablePointsFarmObjectiveInput,
+  type AvailablePointsJointInput,
+  type AvailablePointsJointResult,
+} from './assign-available-points';
 export { planFieldSlots, resolveCombatWindow, type ResolvedCombatWindow } from './combat-window';
 export {
   COMMIT_INDEX,

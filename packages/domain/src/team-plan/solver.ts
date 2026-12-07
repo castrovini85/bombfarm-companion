@@ -1,6 +1,6 @@
 import type { Loadout, PointAlloc } from '../gear/types';
 import type { InventoryItem } from '../inventory';
-import { mayMoveGear } from './allowed-changes';
+import { mayMoveGear, mayRespendPoints } from './allowed-changes';
 import { exhaustiveFarmObjective } from './farm-objective';
 import { buildHeroPlanContexts } from './hero-context';
 import { buildPool } from './pool';
@@ -182,6 +182,9 @@ export function solveTeamPlan(
     planDps: waterfall.steps[2]?.objective ?? 0,
     forgeFloorApplied: waterfall.forgeFloorApplied,
     allowedChanges,
+    ...(input.availablePointsOnly === true && mayRespendPoints(allowedChanges)
+      ? { availablePointsOnly: true }
+      : {}),
     ...phaseReport,
     scoredPhaseClearSecs: scoredPhaseClearSecs(phaseReport, reportedObjective, waterfall.finalEvaluation),
     gearBreakdown: waterfall.gearBreakdown,

@@ -170,6 +170,8 @@ export function ApplyPanel({
     progress.steps.forge.status === 'done';
 
   const queueRunning = queue.status === 'running';
+  const pointsStepTitle =
+    plan.availablePointsOnly === true ? t.applyStepPointsTitleAvailable : t.applyStepPointsTitle;
 
   const equipGate = !accountLoaded
     ? ({ enabled: false, reason: 'loading' } as const)
@@ -183,12 +185,12 @@ export function ApplyPanel({
   // nothing itself.
   const forgeGate: { reason: string } | null =
     runningStep !== null
-      ? { reason: sub(t.applyPanelOtherRunning, { step: runningStep === 'equip' ? t.applyStepEquipTitle : t.applyStepPointsTitle }) }
+      ? { reason: sub(t.applyPanelOtherRunning, { step: runningStep === 'equip' ? t.applyStepEquipTitle : pointsStepTitle }) }
       : blocked && !anyStepApplied
         ? { reason: '' }
         : null;
 
-  const otherStepTitle = runningStep === null ? null : runningStep === 'equip' ? t.applyStepEquipTitle : t.applyStepPointsTitle;
+  const otherStepTitle = runningStep === null ? null : runningStep === 'equip' ? t.applyStepEquipTitle : pointsStepTitle;
 
   const banner =
     runningStep !== null
@@ -318,6 +320,7 @@ export function ApplyPanel({
           otherStepTitle={otherStepTitle}
           onPress={openPointsConfirm}
           walletShort={walletShort}
+          availablePointsOnly={plan.availablePointsOnly === true}
           next={nextStep === 'points'}
         />
       </div>
@@ -335,6 +338,7 @@ export function ApplyPanel({
         open={progress.confirming === 'points'}
         heroes={pointsConfirmHeroes}
         queueRunning={confirmQueueRunning}
+        availablePointsOnly={plan.availablePointsOnly === true}
         onConfirm={confirmPoints}
         onOpenChange={(open) => {
           if (!open) applyActions.cancelConfirm();
@@ -350,6 +354,7 @@ export function ApplyPanel({
         onClose={applyActions.closeModal}
         onContinue={applyActions.continueNext}
         hasNext={hasNext}
+        availablePointsOnly={plan.availablePointsOnly === true}
       />
     </div>
   );

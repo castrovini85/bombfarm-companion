@@ -14,6 +14,7 @@ describe('the objective control', () => {
     expect([...TEAM_PLAN_OBJECTIVES_WITHOUT_PVP]).toEqual(['farm', 'setFarm', 'gateClear']);
     expect(DEFAULT_TEAM_PLAN_OBJECTIVE).toBe('farm');
     expect(DEFAULT_TEAM_PLAN_CONTROLS.gatePhase).toBeNull();
+    expect(DEFAULT_TEAM_PLAN_CONTROLS.availablePointsOnly).toBe(false);
   });
 
   it('the rotation objective the control no longer offers reads back as unrecognised', () => {

@@ -157,7 +157,7 @@ function planningAccountView(inputs: TeamPlanInputs): AccountView {
   return view;
 }
 
-export const CONTROL_FIELDS = ['forgeFloor', 'objective', 'allowedChanges', 'ignoreFieldCrowding', 'aurasAtCap', 'targetPhase', 'pvpSquadSlots', 'farmSet', 'priorityOrder'] as const;
+export const CONTROL_FIELDS = ['forgeFloor', 'objective', 'allowedChanges', 'ignoreFieldCrowding', 'availablePointsOnly', 'aurasAtCap', 'targetPhase', 'pvpSquadSlots', 'farmSet', 'priorityOrder'] as const;
 export type ControlField = (typeof CONTROL_FIELDS)[number];
 
 type ControlsView = {
@@ -165,6 +165,8 @@ type ControlsView = {
   objective: TeamPlanControls['objective'];
   allowedChanges: TeamPlanControls['allowedChanges'];
   ignoreFieldCrowding: boolean;
+  /** Present only when on, so a plan built before the control existed keeps its signature. */
+  availablePointsOnly?: boolean;
   aurasAtCap: string;
   /** The phase the plan is scored at under its objective — the gate, the duel room, or the
    *  phase control — so a gate pick reads as a change of exactly this. */
@@ -187,6 +189,7 @@ function planningControlsView(inputs: TeamPlanInputs, controls: TeamPlanControls
     objective: controls.objective,
     allowedChanges: controls.allowedChanges,
     ignoreFieldCrowding: controls.ignoreFieldCrowding,
+    ...(controls.availablePointsOnly === true ? { availablePointsOnly: true } : {}),
     aurasAtCap: [...controls.aurasAtCap].sort().join(','),
     targetPhase: planTargetPhase(inputs, controls),
     pvpSquadSlots: controls.objective === 'pvp' ? teamPlanPvpSquadSlots(inputs) : null,

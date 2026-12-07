@@ -60,6 +60,7 @@ export const teamPlanChangesEn = {
   teamPlanChangesControlObjective: 'objective',
   teamPlanChangesControlAllowedChanges: 'what to change',
   teamPlanChangesControlIgnoreFieldCrowding: 'ignore energy penalties',
+  teamPlanChangesControlAvailablePointsOnly: 'only available points',
   teamPlanChangesControlAurasAtCap: 'auras at cap',
   teamPlanChangesControlTargetPhase: 'phase scored at',
   teamPlanChangesControlPvpSquadSlots: 'duel squad slots',

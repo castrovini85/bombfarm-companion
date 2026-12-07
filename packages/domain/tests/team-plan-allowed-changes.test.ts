@@ -32,8 +32,9 @@ function inputFor(): TeamPlanInput {
 function planFor(
   objective: 'dps' | 'farm',
   allowedChanges: TeamPlanInput['allowedChanges'],
+  availablePointsOnly = false,
 ): TeamPlan {
-  const result = runTeamPlan({ ...inputFor(), objective, targetPhase: PHASE, allowedChanges });
+  const result = runTeamPlan({ ...inputFor(), objective, targetPhase: PHASE, allowedChanges, availablePointsOnly });
   if (result.blocked) throw new Error(`plan blocked: ${result.heroNames.join(', ')}`);
   return result.plan;
 }
@@ -76,6 +77,33 @@ describe.each(['dps', 'farm'] as const)('allowedChanges, scoring for %s', (objec
     }
   });
 
+  it.each(['points', 'both'] as const)(
+    'availablePointsOnly under %s only adds banked points and never charges a respec',
+    (allowedChanges) => {
+      const input = inputFor();
+      const spent = (pts: TeamPlanInput['heroes'][number]['pts']) =>
+        Object.values(pts).reduce((sum, value) => sum + value, 0);
+      expect(input.heroes.some((hero) => hero.level > spent(hero.pts))).toBe(true);
+
+      const result = runTeamPlan({
+        ...input,
+        objective,
+        targetPhase: PHASE,
+        allowedChanges,
+        availablePointsOnly: true,
+      });
+      if (result.blocked) throw new Error(`plan blocked: ${result.heroNames.join(', ')}`);
+      expect(result.plan.availablePointsOnly).toBe(true);
+      expect(result.plan.pointResets.length).toBeGreaterThan(0);
+      for (const reset of result.plan.pointResets) {
+        for (const key of Object.keys(reset.ptsBefore) as (keyof typeof reset.ptsBefore)[]) {
+          expect(reset.pts[key]).toBeGreaterThanOrEqual(reset.ptsBefore[key]);
+        }
+        expect(reset.resetCostGold).toBe(0);
+      }
+    },
+  );
+
   it('gear only returns no point resets', () => {
     const plan = planFor(objective, 'gear');
     expect(plan.pointResets).toEqual([]);
@@ -84,6 +112,12 @@ describe.each(['dps', 'farm'] as const)('allowedChanges, scoring for %s', (objec
 
   it('gear only still moves or forges gear', () => {
     expect(gearChoreCount(planFor(objective, 'gear'))).toBeGreaterThan(0);
+  });
+
+  it('gear only ignores the add-only flag', () => {
+    const plan = planFor(objective, 'gear', true);
+    expect(plan.availablePointsOnly).toBeUndefined();
+    expect(plan.pointResets).toEqual([]);
   });
 
   it.each(['both', 'points', 'gear'] as const)(

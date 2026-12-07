@@ -372,6 +372,12 @@ export type TeamPlanInput = {
    */
   allowedChanges?: TeamPlanAllowedChanges;
   /**
+   * Omitted/`false` ⇒ point proposals may refund and re-place points, as they always have.
+   * `true` (only meaningful when points are allowed) ⇒ every point proposal may only ADD points
+   * the hero has banked: per-hero budget is `max(0, level - spent)`, no respec, no transfer.
+   */
+  availablePointsOnly?: boolean;
+  /**
    * The one phase to plan for, under EITHER objective. Absent/`null` keeps the historical
    * behaviour of each: farm sweeps for the best phase the squad can hold, damage scores at the
    * account's own phase and mitigation.
@@ -527,6 +533,11 @@ export type TeamPlan = {
    * "forging was never on the table" under `'points'`, and only the plan itself can say which.
    */
   allowedChanges: TeamPlanAllowedChanges;
+  /**
+   * `true` when this plan's point step was restricted to banked/unspent points. Absent on a plan
+   * from before the control existed; readers treat absent as `false` (respec allowed).
+   */
+  availablePointsOnly?: boolean;
   /**
    * The phase every figure above is about, and where that phase came from.
    *

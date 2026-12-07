@@ -10,10 +10,12 @@ import { Hero6BombActivationSprite } from './hero6-bomb-activation-sprite';
 export function TeamPlanOptimizingModal({
   open,
   t,
+  availablePointsOnly = false,
   onCancel,
 }: {
   open: boolean;
   t: TeamPlanCopy;
+  availablePointsOnly?: boolean;
   onCancel: () => void;
 }) {
   const [elapsedMs, setElapsedMs] = useState(0);
@@ -44,7 +46,9 @@ export function TeamPlanOptimizingModal({
           <Dialog.Head>
             <Dialog.Title>{t.teamPlanOptimizingTitle}</Dialog.Title>
           </Dialog.Head>
-          <p className={dialogDescClass}>{t.teamPlanOptimizingBody}</p>
+          <p className={dialogDescClass}>
+            {availablePointsOnly ? t.teamPlanOptimizingBodyAvailable : t.teamPlanOptimizingBody}
+          </p>
           <div className="flex flex-col items-center gap-3 py-2">
             <Hero6BombActivationSprite className="size-40 select-none" />
             <div

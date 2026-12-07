@@ -10,16 +10,18 @@ import { SetupField } from './setup-field';
 export function AllowedChangesField({
   t,
   value,
+  availablePointsOnly = false,
   onChange,
 }: {
   t: TeamPlanCopy;
   value: TeamPlanAllowedChanges;
+  availablePointsOnly?: boolean;
   onChange: (value: TeamPlanAllowedChanges) => void;
 }) {
   return (
     <SetupField
       label={t.teamPlanAllowedChangesLabel}
-      hint={allowedChangesHint(t, value)}
+      hint={allowedChangesHint(t, value, availablePointsOnly)}
       className="min-w-38 max-w-sm flex-1"
     >
       <Select

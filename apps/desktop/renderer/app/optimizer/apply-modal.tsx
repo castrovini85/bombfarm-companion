@@ -29,12 +29,22 @@ function runStopText(stop: Exclude<ApplyStopReason, 'finished'>, code: string | 
 /** A plain function rather than JSX so it is directly testable — `Dialog.Title` reads Base UI's
  *  own root context and cannot be rendered outside a real `Dialog.Root` (it throws), so the text
  *  it carries is proven here, once, instead of through a render that would crash. */
-export function applyModalTitle(step: ApplyModalState['step'], t: Copy): string {
-  return step === 'equip' ? t.applyModalEquipTitle : t.applyModalPointsTitle;
+export function applyModalTitle(
+  step: ApplyModalState['step'],
+  t: Copy,
+  availablePointsOnly = false,
+): string {
+  if (step === 'equip') return t.applyModalEquipTitle;
+  return availablePointsOnly ? t.applyModalPointsTitleAvailable : t.applyModalPointsTitle;
 }
 
-export function doneTitle(step: ApplyModalState['step'], t: Copy): string {
-  return step === 'equip' ? t.applyModalDoneEquipTitle : t.applyModalDonePointsTitle;
+export function doneTitle(
+  step: ApplyModalState['step'],
+  t: Copy,
+  availablePointsOnly = false,
+): string {
+  if (step === 'equip') return t.applyModalDoneEquipTitle;
+  return availablePointsOnly ? t.applyModalDonePointsTitleAvailable : t.applyModalDonePointsTitle;
 }
 
 export function progressPercent(counts: { readonly done: number; readonly skipped: number; readonly total: number }): number {
@@ -77,6 +87,7 @@ export function ApplyModalBody({
   nowMs,
   heroById,
   itemById,
+  availablePointsOnly = false,
 }: {
   modal: ApplyModalState;
   queuePaused: boolean;
@@ -87,6 +98,7 @@ export function ApplyModalBody({
   nowMs: number;
   heroById: ReadonlyMap<string, HeroRecord>;
   itemById: ReadonlyMap<string, InventoryViewItem>;
+  availablePointsOnly?: boolean;
 }) {
   const t = useCopy();
   const { locale } = useLocale();
@@ -95,7 +107,7 @@ export function ApplyModalBody({
   const cooldown = run?.cooldown ?? null;
   const heroOf = (unit: ApplyUnitLabel | undefined) => (unit?.heroId ? heroById.get(unit.heroId) : undefined);
   const itemOf = (unit: ApplyUnitLabel | undefined) => (unit?.itemId ? itemById.get(unit.itemId) : undefined);
-  const spendsGold = modal.step === 'points';
+  const spendsGold = modal.step === 'points' && !availablePointsOnly;
 
   return (
     <>
@@ -167,7 +179,9 @@ export function ApplyModalBody({
               <Icon name={run.result.stop === 'finished' ? 'check' : 'exclamation-triangle'} className="size-3.5" />
             </span>
             <h3 className="m-0 text-sm font-semibold text-ink">
-              {run.result.stop === 'finished' ? doneTitle(modal.step, t) : t.applyModalStoppedTitle}
+              {run.result.stop === 'finished'
+                ? doneTitle(modal.step, t, availablePointsOnly)
+                : t.applyModalStoppedTitle}
             </h3>
             <span className="ml-auto font-mono text-[12px] text-muted tabular-nums">{formatClock(run.result.durationMs)}</span>
           </div>
@@ -232,6 +246,7 @@ export function ApplyModal({
   hasNext,
   heroById,
   itemById,
+  availablePointsOnly = false,
 }: {
   modal: ApplyModalState | null;
   queuePaused: boolean;
@@ -243,6 +258,8 @@ export function ApplyModal({
   heroById: ReadonlyMap<string, HeroRecord>;
   /** The live bag by item id, for the ledger's item icons. */
   itemById: ReadonlyMap<string, InventoryViewItem>;
+  /** Draw the points step as an add-only spend: no respec charge, no gold line. */
+  availablePointsOnly?: boolean;
 }) {
   const t = useCopy();
   const [nowMs, setNowMs] = useState(() => Date.now());
@@ -277,7 +294,7 @@ export function ApplyModal({
         <Dialog.Backdrop />
         <Dialog.Popup data-testid="apply-modal" className="!max-h-[85vh] !w-[min(92vw,560px)] !p-4">
           <Dialog.Head>
-            <Dialog.Title>{applyModalTitle(modal.step, t)}</Dialog.Title>
+            <Dialog.Title>{applyModalTitle(modal.step, t, availablePointsOnly)}</Dialog.Title>
           </Dialog.Head>
           <ApplyModalBody
             modal={modal}
@@ -289,6 +306,7 @@ export function ApplyModal({
             nowMs={nowMs}
             heroById={heroById}
             itemById={itemById}
+            availablePointsOnly={availablePointsOnly}
           />
         </Dialog.Popup>
       </Dialog.Portal>

@@ -21,6 +21,8 @@ export type HeroDetailPanelStats = {
   /** `TeamPlanPerHeroRow.hitBefore`/`hitAfter` — normal (non-crit) hit; Critical is derived in `HeroStatBreakdown`. */
   hitBefore: number;
   hitAfter: number;
+  /** The plan's point step only adds banked points, so the section says "Point spend". */
+  availablePointsOnly?: boolean;
 };
 
 export function HeroDetailPanel({
@@ -42,6 +44,10 @@ export function HeroDetailPanel({
   pointsReset: { before: PointAlloc; after: PointAlloc; level: number } | null;
   forgeQueueAction: ForgeQueueAction | undefined;
 }) {
+  const availablePointsOnly = stats.availablePointsOnly === true;
+  const pointsTitle = availablePointsOnly
+    ? t.teamPlanHeroBreakdownPointsTitleAvailable
+    : t.teamPlanHeroBreakdownPointsTitle;
   return (
     <div className={accordionLedgerBodyClass}>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -60,16 +66,21 @@ export function HeroDetailPanel({
         </section>
         <div className="flex min-w-0 flex-col gap-4">
           <section className="min-w-0">
-            <h3 className={sectionTitleClass}>{t.teamPlanHeroBreakdownPointsTitle}</h3>
+            <h3 className={sectionTitleClass}>{pointsTitle}</h3>
             {pointsReset ? (
               <HeroPointBreakdown
                 t={t}
                 pointsBefore={pointsReset.before}
                 pointsAfter={pointsReset.after}
                 level={pointsReset.level}
+                title={pointsTitle}
               />
             ) : (
-              <p className="m-0 text-[12px] text-muted">{t.teamPlanHeroBreakdownPointsEmpty}</p>
+              <p className="m-0 text-[12px] text-muted">
+                {availablePointsOnly
+                  ? t.teamPlanHeroBreakdownPointsEmptyAvailable
+                  : t.teamPlanHeroBreakdownPointsEmpty}
+              </p>
             )}
           </section>
           <section className="min-w-0">

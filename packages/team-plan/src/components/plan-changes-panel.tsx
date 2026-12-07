@@ -196,6 +196,7 @@ export function wordPlanChange(entry: PlanChange, t: Copy, lang: Lang, heroNames
         objective: t.teamPlanChangesControlObjective,
         allowedChanges: t.teamPlanChangesControlAllowedChanges,
         ignoreFieldCrowding: t.teamPlanChangesControlIgnoreFieldCrowding,
+        availablePointsOnly: t.teamPlanChangesControlAvailablePointsOnly,
         aurasAtCap: t.teamPlanChangesControlAurasAtCap,
         targetPhase: t.teamPlanChangesControlTargetPhase,
         pvpSquadSlots: t.teamPlanChangesControlPvpSquadSlots,
@@ -211,6 +212,7 @@ export function wordPlanChange(entry: PlanChange, t: Copy, lang: Lang, heroNames
           case 'allowedChanges':
             return raw === 'both' ? t.teamPlanAllowedChangesOptionBoth : raw === 'points' ? t.teamPlanAllowedChangesOptionPoints : t.teamPlanAllowedChangesOptionGear;
           case 'ignoreFieldCrowding':
+          case 'availablePointsOnly':
             return raw === 'true' ? t.teamPlanChangesOn : t.teamPlanChangesOff;
           case 'aurasAtCap':
             return raw === '' ? none : raw.split(',').map((id) => abilityName(id, lang)).join(', ');

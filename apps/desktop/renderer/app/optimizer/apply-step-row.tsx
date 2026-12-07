@@ -340,30 +340,41 @@ export function ApplyPointsRow({
   otherStepTitle,
   onPress,
   walletShort,
+  availablePointsOnly = false,
   next = false,
-}: RowPublicProps & { readonly walletShort: readonly WalletShortHero[] }) {
+}: RowPublicProps & { readonly walletShort: readonly WalletShortHero[]; readonly availablePointsOnly?: boolean }) {
   const [showSkips, setShowSkips] = useState(false);
   const { locale } = useLocale();
   const testId = 'apply-step-points';
+  const title = availablePointsOnly ? t.applyStepPointsTitleAvailable : t.applyStepPointsTitle;
+  const points =
+    facts.kind === 'units' ? facts.units.reduce((sum, unit) => sum + (unit.points ?? 0), 0) : 0;
   const factsLine =
     facts.kind === 'nothing'
       ? t.applyStepNothing
-      : subNodes(t.applyStepPointsFacts, {
-          heroes: strong(sub(t.applyStepHeroes, { n: facts.heroes })),
-          respecs: facts.respecs,
-          calls: facts.calls,
-          time: strong(formatClock(facts.aboutMs)),
-          gold: strong(<ForgeGold>{formatCount(facts.gold, locale)}</ForgeGold>),
-        });
+      : availablePointsOnly
+        ? subNodes(t.applyStepPointsFactsAvailable, {
+            heroes: strong(sub(t.applyStepHeroes, { n: facts.heroes })),
+            points,
+            calls: facts.calls,
+            time: strong(formatClock(facts.aboutMs)),
+          })
+        : subNodes(t.applyStepPointsFacts, {
+            heroes: strong(sub(t.applyStepHeroes, { n: facts.heroes })),
+            respecs: facts.respecs,
+            calls: facts.calls,
+            time: strong(formatClock(facts.aboutMs)),
+            gold: strong(<ForgeGold>{formatCount(facts.gold, locale)}</ForgeGold>),
+          });
   const walletNotes = walletShort.map((hero) =>
     sub(t.applyStepWalletShort, { hero: hero.name, needed: formatCount(hero.needed, locale), onhand: formatCount(hero.onHand, locale) }),
   );
   const row = buildRowAction(
     { t, step: 'points', facts, gate, record, otherStepTitle, onPress, onShow: () => { setShowSkips((v) => !v); }, showSkips },
-    t.applyStepPointsTitle,
+    title,
     walletNotes,
   );
   return (
-    <ApplyStepRow index={3} title={t.applyStepPointsTitle} facts={row.facts ?? factsLine} notes={row.notes} action={row.action} testId={testId} next={next} />
+    <ApplyStepRow index={3} title={title} facts={row.facts ?? factsLine} notes={row.notes} action={row.action} testId={testId} next={next} />
   );
 }

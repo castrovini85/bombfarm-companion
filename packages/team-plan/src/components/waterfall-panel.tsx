@@ -142,10 +142,14 @@ export function WaterfallPanel({
           <div className="grid grid-cols-1 gap-px sm:grid-cols-3">
             {plan.steps.map((step) => {
               const showDelta = step.id !== 'today' && step.delta !== 0;
+              const label =
+                step.id === 'respec' && plan.availablePointsOnly === true
+                  ? t.teamPlanStepAvailablePoints
+                  : stepLabels[step.id](t);
               return (
                 <StepCell
                   key={step.id}
-                  label={stepLabels[step.id](t)}
+                  label={label}
                   objective={step.objective}
                   delta={showDelta ? step.delta : null}
                   deltaTone={step.delta < 0 ? 'down' : 'up'}
