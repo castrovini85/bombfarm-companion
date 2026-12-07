@@ -80,10 +80,22 @@ async function press(element: Element): Promise<void> {
 
 describe('the Forge | Deconstruct switch', () => {
   it('offers the two pages as tabs, not buttons, so a lookup of the nav button named Forge never lands on the switch', () => {
-    expect(tabs().map((tab) => tab.textContent.trim())).toEqual([en.forgeNavLabel, en.deconstructNavLabel]);
+    expect(tabs().map((tab) => tab.textContent.trim())).toEqual([
+      en.forgeNavLabel,
+      en.deconstructNavLabel,
+      en.fusionNavLabel,
+    ]);
     const list = container.querySelector('[role="tablist"]');
     const asButtons = [...(list?.querySelectorAll('button') ?? [])].filter((button) => button.getAttribute('role') !== 'tab');
     expect(asButtons).toEqual([]);
+  });
+
+  it('opens the Fusion page from the third tab', async () => {
+    await press(tabNamed(en.fusionNavLabel));
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(container.querySelector('[data-testid="fusion-view"]')).not.toBeNull();
   });
 
   it('opens on the forge page with the existing Forge screen under it, untouched', () => {

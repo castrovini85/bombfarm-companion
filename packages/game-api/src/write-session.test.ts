@@ -32,7 +32,7 @@ describe('grantWriteSession — the only constructor', () => {
 
   it('names the widened switch label in the WriteNotEnabledError message', () => {
     expect(() => grantWriteSession(consented, { forgeWritesEnabled: false })).toThrow(
-      'WriteNotEnabledError: account writes are off in Settings ("Let the app forge, equip and reset points")',
+      'WriteNotEnabledError: account writes are off in Settings ("Let the app forge, fuse, equip and reset points")',
     );
   });
 

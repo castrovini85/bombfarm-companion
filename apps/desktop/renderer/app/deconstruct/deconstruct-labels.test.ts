@@ -192,10 +192,12 @@ describe('deconstructResultView', () => {
 
 describe('the writes switch', () => {
   it('keeps its label and says in its help that burning items is among what it allows, in both languages', () => {
-    expect(en.settingsForgeWritesLabel).toBe('Let the app forge, equip and reset points');
+    expect(en.settingsForgeWritesLabel).toBe('Let the app forge, fuse, equip and reset points');
     expect(en.settingsForgeWritesHelp).toContain('burn items');
-    expect(ptBR.settingsForgeWritesLabel).toBe('Deixar o app forjar, equipar e redistribuir pontos');
+    expect(en.settingsForgeWritesHelp).toContain('fusion');
+    expect(ptBR.settingsForgeWritesLabel).toBe('Deixar o app forjar, fundir, equipar e redistribuir pontos');
     expect(ptBR.settingsForgeWritesHelp).toContain('queimar itens');
+    expect(ptBR.settingsForgeWritesHelp).toContain('fusão');
   });
 });
 

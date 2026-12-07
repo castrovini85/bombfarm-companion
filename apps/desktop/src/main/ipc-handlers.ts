@@ -32,6 +32,8 @@ import {
   type ConsentRecord,
   type DeconstructStartRequest,
   type DeconstructStartResult,
+  type FusionStartRequest,
+  type FusionStartResult,
   type ForgeHistoryResult,
   type ForgeStartRequest,
   type ForgeStartResult,
@@ -155,6 +157,11 @@ export interface DeconstructServicePort {
   start(request: DeconstructStartRequest): DeconstructStartResult;
 }
 
+export interface FusionServicePort {
+  start(request: FusionStartRequest): FusionStartResult;
+  stop(runId: string): boolean;
+}
+
 export interface PvpHistoryPort {
   list(): PvpHistoryResult;
   readFilm(filmId: number): string | null;
@@ -226,6 +233,8 @@ export interface IpcHandlerDeps<Image extends ClipboardImageLike = ClipboardImag
   getApplyInjector: () => ApplyInjectorPort | null;
   getDeconstructService: () => DeconstructServicePort | null;
   getDeconstructInjector: () => InjectorPort | null;
+  getFusionService: () => FusionServicePort | null;
+  getFusionInjector: () => InjectorPort | null;
   getPvpHistory: () => PvpHistoryPort | null;
   getPvpReader: () => PvpReaderPort | null;
   getCollectionsStore: () => CollectionsStorePort | null;
@@ -464,6 +473,10 @@ export function createIpcHandlers<Image extends ClipboardImageLike>(
     'deconstruct:start': (request: DeconstructStartRequest): DeconstructStartResult =>
       deps.getDeconstructService()?.start(request) ?? { ok: false, reason: 'unavailable' },
     'deconstruct:inject': (payload: unknown) => deps.getDeconstructInjector()?.inject(payload) ?? { ok: false },
+    'fusion:start': (request: FusionStartRequest): FusionStartResult =>
+      deps.getFusionService()?.start(request) ?? { ok: false, reason: 'unavailable' },
+    'fusion:stop': (runId: string): boolean => deps.getFusionService()?.stop(runId) ?? false,
+    'fusion:inject': (payload: unknown) => deps.getFusionInjector()?.inject(payload) ?? { ok: false },
     'pvp:history': (): PvpHistoryResult => deps.getPvpHistory()?.list() ?? EMPTY_PVP_HISTORY,
     'pvp:refresh': (): AccountReadResult => deps.getPvpReader()?.refresh() ?? { ok: false, reason: 'unavailable' },
     'pvp:film': readPvpFilm,

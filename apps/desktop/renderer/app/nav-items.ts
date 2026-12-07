@@ -13,7 +13,7 @@ export function navItemsFor(
     // Beside the farm board on purpose: per-hero numbers are read off that board today.
     { id: 'heroes', label: t.heroesNavLabel, icon: 'user-group' },
     { id: 'inventory', label: t.inventoryNavLabel, icon: 'archive-box' },
-    { id: 'forge', label: t.forgeNavLabel, icon: 'hammer' },
+    { id: 'forge', label: t.ritualsNavLabel, icon: 'hammer' },
     { id: 'optimizer', label: t.optimizerNavLabel, icon: 'sparkles' },
     { id: 'pvp', label: t.pvpNavLabel, icon: 'sword' },
     // The skill tree and the collections share this tab: both are permanent, account-wide bonuses.

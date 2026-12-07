@@ -40,6 +40,7 @@ describe('buildWriteRequest/requestPost — reject a write session forged throug
     ['respec', { route: WRITE_ROUTES.respec, hero: 'hero-1' }],
     ['commit', { route: WRITE_ROUTES.commit, hero: 'hero-1', points: [1, 2, 3, 4, 5, 6, 7, 8] }],
     ['deconstruct', { route: WRITE_ROUTES.deconstruct, items: ['11', '12'] }],
+    ['fuse', { route: WRITE_ROUTES.fuse, items: ['11', '12', '13', '14', '15'] }],
   ];
 
   it.each(calls)('buildWriteRequest throws WriteSessionRequiredError for a forged session — %s', (_name, call) => {
@@ -91,6 +92,11 @@ describe('buildWriteRequest — one pinned path per route', () => {
       'deconstruct',
       { route: WRITE_ROUTES.deconstruct, items: ['9001', '9002', '9003'] },
       '/item/desconstruir?account_id=486&items=9001,9002,9003&request_id=c1-1-1',
+    ],
+    [
+      'fuse',
+      { route: WRITE_ROUTES.fuse, items: ['9001', '9002', '9003', '9004', '9005'] },
+      '/item/fuse?account_id=486&items=9001,9002,9003,9004,9005&request_id=c1-1-1',
     ],
   ];
 
@@ -202,8 +208,26 @@ describe('buildWriteRequest — deconstruct batch validation', () => {
   });
 });
 
-describe('isTrustedWriteRequest / sendPost — refuses anything but the six writes before invoking the transport', () => {
-  it('is true for all six real routes', () => {
+describe('buildWriteRequest — fusion batch validation', () => {
+  const build = (items: readonly string[]) =>
+    buildWriteRequest(write, { route: WRITE_ROUTES.fuse, items }, 'c1-1-1');
+
+  it('requires exactly five unique, all-digit item ids', () => {
+    expect(build(['9001', '9002', '9003', '9004', '9005']).path).toContain('items=9001,9002,9003,9004,9005');
+    for (const items of [
+      [],
+      ['9001', '9002', '9003', '9004'],
+      ['9001', '9002', '9003', '9004', '9005', '9006'],
+      ['9001', '9002', '9003', '9004', '9004'],
+      ['9001', '9002', '9003', '9004', 'abc'],
+    ]) {
+      expect(() => build(items), JSON.stringify(items)).toThrow(InvalidWriteCallError);
+    }
+  });
+});
+
+describe('isTrustedWriteRequest / sendPost — refuses anything but the seven writes before invoking the transport', () => {
+  it('is true for all seven real routes', () => {
     expect(isTrustedWriteRequest(buildWriteRequest(write, { route: WRITE_ROUTES.forge, item: 'a' }, 'c1-1-1'))).toBe(true);
     expect(isTrustedWriteRequest(buildWriteRequest(write, { route: WRITE_ROUTES.equip, item: 'a', hero: 'h' }, 'c1-1-1'))).toBe(true);
     expect(isTrustedWriteRequest(buildWriteRequest(write, { route: WRITE_ROUTES.unequip, item: 'a' }, 'c1-1-1'))).toBe(true);
@@ -212,6 +236,11 @@ describe('isTrustedWriteRequest / sendPost — refuses anything but the six writ
       isTrustedWriteRequest(buildWriteRequest(write, { route: WRITE_ROUTES.commit, hero: 'h', points: [0, 0, 0, 0, 0, 0, 0, 0] }, 'c1-1-1')),
     ).toBe(true);
     expect(isTrustedWriteRequest(buildWriteRequest(write, { route: WRITE_ROUTES.deconstruct, items: ['1'] }, 'c1-1-1'))).toBe(true);
+    expect(
+      isTrustedWriteRequest(
+        buildWriteRequest(write, { route: WRITE_ROUTES.fuse, items: ['1', '2', '3', '4', '5'] }, 'c1-1-1'),
+      ),
+    ).toBe(true);
   });
 
   it('is false for /item/sell, /hero/auto-equip and /hero/ability/spend', () => {

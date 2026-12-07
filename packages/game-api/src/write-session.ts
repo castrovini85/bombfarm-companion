@@ -19,7 +19,7 @@ import { ConsentedSessionRequiredError, isConsentedSession, type ConsentedSessio
  *  so no `WriteSession` value can exist while the setting is `false`. */
 export class WriteNotEnabledError extends Error {
   constructor() {
-    super('WriteNotEnabledError: account writes are off in Settings ("Let the app forge, equip and reset points")');
+    super('WriteNotEnabledError: account writes are off in Settings ("Let the app forge, fuse, equip and reset points")');
     this.name = 'WriteNotEnabledError';
   }
 }

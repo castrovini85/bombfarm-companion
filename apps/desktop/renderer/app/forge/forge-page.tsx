@@ -12,6 +12,7 @@ import { Tabs } from '@bombfarm/ui';
 import { useCopy } from '../../lib/copy';
 import { isForgePageId, setForgePage, useForgePage } from '../../lib/forge/forge-page-store';
 import { DeconstructView } from '../deconstruct/deconstruct-view';
+import { FusionView } from '../fusion/fusion-view';
 import { ForgeView } from './forge-view';
 
 export function ForgePage({
@@ -26,7 +27,7 @@ export function ForgePage({
 
   return (
     <div data-testid="forge-page" data-page={page} className="flex flex-1 flex-col gap-3">
-      <div className="shrink-0" aria-label={t.deconstructSwitchLabel} role="group">
+      <div className="shrink-0" aria-label={t.ritualsSwitchLabel} role="group">
         <Tabs.Root
           value={page}
           onValueChange={(next) => {
@@ -36,13 +37,16 @@ export function ForgePage({
           <Tabs.List>
             <Tabs.Tab value="forge">{t.forgeNavLabel}</Tabs.Tab>
             <Tabs.Tab value="deconstruct">{t.deconstructNavLabel}</Tabs.Tab>
+            <Tabs.Tab value="fusion">{t.fusionNavLabel}</Tabs.Tab>
           </Tabs.List>
         </Tabs.Root>
       </div>
       {page === 'forge' ? (
         <ForgeView forgeWritesEnabled={forgeWritesEnabled} accountSource={accountSource} />
-      ) : (
+      ) : page === 'deconstruct' ? (
         <DeconstructView forgeWritesEnabled={forgeWritesEnabled} accountSource={accountSource} />
+      ) : (
+        <FusionView forgeWritesEnabled={forgeWritesEnabled} accountSource={accountSource} />
       )}
     </div>
   );

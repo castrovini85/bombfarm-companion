@@ -36,11 +36,11 @@ describe('ForgeSection source — zero bespoke controls of its own (docs/base-ui
 // the component renders whatever copy says.
 describe('the widened switch label matches what the consent disclosure quotes', () => {
   it('en', () => {
-    expect(en.settingsForgeWritesLabel).toBe('Let the app forge, equip and reset points');
+    expect(en.settingsForgeWritesLabel).toBe('Let the app forge, fuse, equip and reset points');
   });
 
   it('pt-BR', () => {
-    expect(ptBR.settingsForgeWritesLabel).toBe('Deixar o app forjar, equipar e redistribuir pontos');
+    expect(ptBR.settingsForgeWritesLabel).toBe('Deixar o app forjar, fundir, equipar e redistribuir pontos');
   });
 
   it('the section title is widened past the Forge tab alone', () => {
